@@ -2,71 +2,208 @@
 {% load static %}
 {% block content %}
 <section class="content">
-    <section class="question">
-        <div class="question__logo">
-            <img class="question__avatar" src="{% static 'CodeMap/img/profile.png' %}" alt="pic">
-            <div class="question__likes">
-                <form method="POST" action="{% url 'like_question' question.id %}" class="like-form">
-                    {% csrf_token %}
-                    <button type="submit" class="like-btn {% if user_reaction_question > 0 %}active{% endif %}" 
-                            title="{% if user_reaction_question > 0 %}Remove like{% else %}Like this question{% endif %}">
-                        ♥
-                    </button>
-                </form>
-                <div class="rating-value">{{ question.rating }}</div>
+    <section class="product">
+        <div class="product__main">
+        
+            <div class="product__image">
+                {% if question.image %}
+                    <img src="{{ question.image.url }}" alt="{{ question.title }}" class="product__main-image">
+                {% else %}
+                    <img src="{% static 'CodeMap/img/default_product.png' %}" alt="Default product image" class="product__main-image">
+                {% endif %}
+                
+             
+                <div class="product__actions">
+                    
+                        {% if user.is_authenticated %}
+                        <form method="POST" action="{% url 'add_to_cart' question.id %}" class="cart-form">
+                        {% csrf_token %}
+                                <button type="submit" class="cart-btn">
+                            🛒 Добавить в корзину
+                        </button>
+                        </form>
+                            {% else %}
+                                <button  class="cart-btn-noaccess">
+                            Сначала войдите в личный кабинет
+                        </button>
+                            {% endif %}
+                        
+                    
+                    
+                   
+                </div>
             </div>
-        </div>
-        <div class="question__description">
-            <h3>{{ question.title }}</h3>
-            <p>{{ question.content }}</p>
-            <div class="question__description_tags">
-                <span>Tags:</span>
-                {% for tag in question.tags.all %}
-                <a href="{% url 'tag' tag.name %}">{{ tag.name }}</a>
-                {% endfor %}
+            
+            <div class="product__info">
+                <div class="product__header">
+                    <div class="product__logo">
+                  
+                        {% with author_profile=question.author.profile %}
+                            {% if author_profile.avatar %}
+                                <img class="product__avatar" src="{{ author_profile.avatar.url }}" alt="{{ question.author.username }}">
+                            {% else %}
+                                <img class="product__avatar" src="{% static 'CodeMap/img/profile.png' %}" alt="{{ question.author.username }}">
+                            {% endif %}
+                        {% endwith %}
+                        
+                        <div class="product__likes">
+                            <form method="POST" action="{% url 'like_question' question.id %}" class="like-form">
+                                {% csrf_token %}
+                                <button type="submit" class="like-btn {% if user_reaction_question > 0 %}active{% endif %}" 
+                                        title="{% if user_reaction_question > 0 %}Remove like{% else %}Like this product{% endif %}">
+                                    ♥
+                                </button>
+                            </form>
+                            <div class="rating-value">{{ question.rating }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="product__details">
+                        <h1 class="product__title">{{ question.title }}</h1>
+                        <div class="product__author">
+                            <small>Продавец: {{ question.author.username }}</small>
+                        </div>
+                    </div>
+                </div>
+                
+             
+                <div class="product__description">
+                    <h3>Описание товара:</h3>
+                    <p>{{ question.content|linebreaks }}</p>
+                </div>
+                
+                <div class="product__meta">
+                    
+                    {% if question.price %}
+                    <div class="product__price">
+                        <span class="price-current">{{ question.price }} ₽</span>
+                        {% if question.old_price %}
+                        <span class="price-old">{{ question.old_price }} ₽</span>
+                        <span class="price-discount">-{{ question.discount_percent }}%</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+             
+
+                    <div class="product__stock">
+                        <span class="stock-label">Наличие:</span>
+                        <span class="stock-status {% if question.in_stock %}in-stock{% else %}out-of-stock{% endif %}">
+                            {% if question.in_stock %}
+                                ✅ В наличии
+                            {% else %}
+                                ❌ Нет в наличии
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="product__description_tags">
+                    <span>Теги:</span>
+                    {% for tag in question.tags.all %}
+                    <a href="{% url 'tag' tag.name %}" class="tag">{{ tag.name }}</a>
+                    {% endfor %}
+                </div>
             </div>
         </div>
     </section>
     
-    <section class="answers">
-        {% for answer_data in answers %}
-        <div class="answer">
-            <div class="answer__logo">
-                <img class="answer__avatar" src="{% static 'CodeMap/img/profile.png' %}" alt="pic">
-                <div class="answer__likes">
-                    <form method="POST" action="{% url 'like_answer' answer_data.obj.id %}" class="like-form">
-                        {% csrf_token %}
-                        <button type="submit" class="like-btn {% if answer_data.user_reaction > 0 %}active{% endif %}" 
-                                title="{% if answer_data.user_reaction > 0 %}Remove like{% else %}Like this answer{% endif %}">
-                            ♥
-                        </button>
-                    </form>
-                    <div class="rating-value">{{ answer_data.obj.rating }}</div>
+
+    <section class="reviews">
+        <h2 class="reviews__title">Отзывы покупателей</h2>
+        
+        {% for review_data in reviews %}
+        <div class="review">
+            <div class="review__header">
+                <div class="review__logo">
+                    {% with review_author_profile=review_data.obj.author.profile %}
+                        {% if review_author_profile.avatar %}
+                            <img class="review__avatar" src="{{ review_author_profile.avatar.url }}" alt="{{ review_data.obj.author.username }}">
+                        {% else %}
+                            <img class="review__avatar" src="{% static 'CodeMap/img/profile.png' %}" alt="{{ review_data.obj.author.username }}">
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <div class="review__likes">
+                        <form method="POST" action="{% url 'like_review' review_data.obj.id %}" class="like-form">
+                            {% csrf_token %}
+                            <button type="submit" class="like-btn {% if review_data.user_reaction > 0 %}active{% endif %}" 
+                                    title="{% if review_data.user_reaction > 0 %}Remove like{% else %}Like this review{% endif %}">
+                                ♥
+                            </button>
+                        </form>
+                        <div class="rating-value">{{ review_data.obj.rating }}</div>
+                    </div>
+                </div>
+                
+                <div class="review__info">
+                    <div class="review__author">
+                        <strong>{{ review_data.obj.author.username }}</strong>
+                        <small>{{ review_data.obj.created_date|date:"d.m.Y H:i" }}</small>
+                    </div>
                 </div>
             </div>
-            <div class="answer__description">
-                <p>{{ answer_data.obj.content }}</p>
-                <div class="answer__checker">
+            
+            <div class="review__content">
+          
+                {% if review_data.obj.image %}
+                <div class="review__image">
+                    <img src="{{ review_data.obj.image.url }}" alt="Отзыв {{ review_data.obj.author.username }}">
+                </div>
+                {% endif %}
+                
+                <p>{{ review_data.obj.content|linebreaks }}</p>
+            </div>
+            
+            <div class="review__footer">
+                <div class="review__checker">
+                    {% if user == question.author %}
                     <form method="POST" action="{% url 'question' question.id %}">
                         {% csrf_token %}
-                        <input type="hidden" name="answer_id" value="{{ answer_data.obj.id }}">
-                        <input class="answer__checker__checkbox" type="checkbox" name="mark_correct" 
-                               {% if answer_data.obj.is_correct %}checked{% endif %} 
-                               onchange="this.form.submit()">
-                        <h3>Correct!</h3>
+                        <input type="hidden" name="review_id" value="{{ review_data.obj.id }}">
+                        <button type="submit" class="mark-helpful-btn {% if review_data.obj.is_correct %}active{% endif %}" 
+                                name="mark_correct" value="{% if review_data.obj.is_correct %}0{% else %}1{% endif %}">
+                            {% if review_data.obj.is_correct %}
+                                ✓ Полезный отзыв
+                            {% else %}
+                                Отметить как полезный
+                            {% endif %}
+                        </button>
                     </form>
+                    {% elif review_data.obj.is_correct %}
+                    <span class="helpful-badge">✓ Полезный отзыв</span>
+                    {% endif %}
                 </div>
             </div>
+        </div>
+        {% empty %}
+        <div class="no-reviews">
+            <p>Пока нет отзывов. Будьте первым!</p>
         </div>
         {% endfor %}
     </section>
     
-    <section class="my__answer">
-        <form method="POST" action="{% url 'question' question.id %}">
+   
+    <section class="add-review">
+        <h3>Оставить отзыв</h3>
+        <form method="POST" action="{% url 'question' question.id %}" enctype="multipart/form-data">
             {% csrf_token %}
-            <input type="hidden" name="action" value="add_answer">
-            <textarea class="my__answer__pole" name="content" placeholder="Enter your answer..." required></textarea>
-            <button type="submit" class="my__answer__submit">Answer</button>
+            
+            <div class="form-group">
+                <label for="review-content">Текст отзыва:</label>
+                <textarea id="review-content" class="add-review__field" name="content" placeholder="Напишите ваш отзыв здесь..." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="review-image">Добавить фото к отзыву (необязательно):</label>
+                <input type="file" id="review-image" name="image" accept="image/*" class="image-input">
+                <div class="image-preview" id="imagePreview">
+                    <p>Фото не выбрано</p>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="add-review__submit">Опубликовать отзыв</button>
+            </div>
         </form>
     </section>
 </section>
@@ -83,4 +220,611 @@
         </div>
     </div>
 </aside>
+
+
+<style>
+   
+    .product {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .product__main {
+        display: flex;
+        gap: 30px;
+    }
+    
+    .product__image {
+        flex: 0 0 300px;
+        position: relative;
+    }
+    
+    .product__main-image {
+        width: 100%;
+        height: auto;
+        max-height: 300px;
+        object-fit: contain;
+        border-radius: 8px;
+        border: 1px solid #eee;
+        margin-bottom: 15px;
+    }
+    /* Исправление для описания товара */
+.product__description {
+    margin: 20px 0;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    overflow-wrap: break-word; /* Перенос длинных слов */
+    word-wrap: break-word; /* Для старых браузеров */
+    hyphens: auto; /* Автоматическое переносы */
+    max-width: 100%; /* Ограничение ширины */
+}
+
+.product__description h3 {
+    margin-top: 0;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.product__description p {
+    margin: 0;
+    line-height: 1.6;
+    white-space: pre-wrap; 
+    word-break: break-word; 
+    overflow-wrap: anywhere; 
+    max-width: 100%;
+}
+
+.review__content {
+    margin: 15px 0;
+}
+
+.review__content p {
+    margin: 0;
+    line-height: 1.6;
+    white-space: pre-wrap; 
+    word-break: break-word; 
+    overflow-wrap: anywhere; 
+    max-width: 100%;
+}
+    .product__actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .cart-form, .favorite-form {
+        width: 100%;
+    }
+    
+    .cart-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(45deg, #4CAF50, #45a049);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s;
+        box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+    }
+    .cart-btn-noaccess{
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(45deg, #ff0000, #ff0000);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s;
+        box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3);
+    }
+    
+    .cart-btn:hover {
+        background: linear-gradient(45deg, #45a049, #3d8b40);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+    }
+    
+    .cart-btn:active {
+        transform: translateY(0);
+    }
+    
+    .favorite-btn {
+        width: 100%;
+        padding: 12px;
+        background: #f8f9fa;
+        color: #666;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s;
+    }
+    
+    .favorite-btn:hover {
+        background: #e9ecef;
+        border-color: #ccc;
+    }
+    
+    .favorite-btn.active {
+        background: #fff0f0;
+        color: #e74c3c;
+        border-color: #e74c3c;
+    }
+    
+    .product__info {
+        flex: 1;
+    }
+    
+    .product__header {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .product__logo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .product__avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #4CAF50;
+    }
+    
+    .product__title {
+        font-size: 24px;
+        color: #333;
+        margin: 0 0 5px 0;
+    }
+    
+    .product__description {
+        margin: 20px 0;
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 8px;
+    }
+    
+    .product__description h3 {
+        margin-top: 0;
+        color: #555;
+    }
+    
+    .product__meta {
+        margin: 20px 0;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: center;
+    }
+    
+    .product__price {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .price-current {
+        font-size: 24px;
+        font-weight: 700;
+        color: #e53935;
+    }
+    
+    .price-old {
+        font-size: 18px;
+        color: #999;
+        text-decoration: line-through;
+    }
+    
+    .price-discount {
+        background: #e53935;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .product__stock {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .stock-label {
+        color: #666;
+        font-weight: 500;
+    }
+    
+    .stock-status {
+        font-weight: 600;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+    
+    .stock-status.in-stock {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+    
+    .stock-status.out-of-stock {
+        background: #ffebee;
+        color: #c62828;
+    }
+    
+    .tag {
+        display: inline-block;
+        background: #e8f4fc;
+        color: #3498db;
+        padding: 5px 12px;
+        border-radius: 20px;
+        margin: 0 5px 5px 0;
+        font-size: 14px;
+        text-decoration: none;
+    }
+    
+    .tag:hover {
+        background: #3498db;
+        color: white;
+    }
+    
+    /* Стили для отзывов */
+    .reviews {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+    }
+    
+    .reviews__title {
+        font-size: 24px;
+        color: #333;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #4CAF50;
+    }
+    
+    .review {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        border-left: 4px solid #4CAF50;
+    }
+    
+    .review__header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .review__avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #ddd;
+    }
+    
+    .review__info {
+        flex: 1;
+    }
+    
+    .review__author strong {
+        display: block;
+        color: #333;
+    }
+    
+    .review__author small {
+        color: #888;
+        font-size: 12px;
+    }
+    
+    .review__likes {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .like-btn {
+        background: none;
+        border: none;
+        font-size: 20px;
+        color: #ccc;
+        cursor: pointer;
+        padding: 5px;
+        transition: all 0.3s;
+    }
+    
+    .like-btn.active {
+        color: #e74c3c;
+    }
+    
+    .like-btn:hover {
+        transform: scale(1.2);
+    }
+    
+    .rating-value {
+        font-size: 14px;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .review__content {
+        margin: 15px 0;
+    }
+    
+    .review__image {
+        margin-bottom: 15px;
+        max-width: 300px;
+    }
+    
+    .review__image img {
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        border: 1px solid #eee;
+    }
+    
+    .review__footer {
+        border-top: 1px dashed #ddd;
+        padding-top: 15px;
+        margin-top: 15px;
+    }
+    
+    .mark-helpful-btn {
+        background: #f8f9fa;
+        border: 1px solid #ddd;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #666;
+        transition: all 0.3s;
+    }
+    
+    .mark-helpful-btn.active {
+        background: #4CAF50;
+        color: white;
+        border-color: #45a049;
+    }
+    
+    .mark-helpful-btn:hover {
+        background: #e9ecef;
+    }
+    
+    .helpful-badge {
+        display: inline-block;
+        background: #4CAF50;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    
+    /* Форма добавления отзыва */
+    .add-review {
+        margin-top: 30px;
+        padding: 25px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .add-review h3 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        color: #333;
+        font-size: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #555;
+    }
+    
+    .add-review__field {
+        width: 100%;
+        min-height: 120px;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        resize: vertical;
+        font-family: inherit;
+        font-size: 14px;
+    }
+    
+    .add-review__field:focus {
+        border-color: #4CAF50;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+    
+    .image-input {
+        width: 100%;
+        padding: 10px;
+        border: 2px dashed #ddd;
+        border-radius: 6px;
+        background: white;
+        cursor: pointer;
+    }
+    
+    .image-preview {
+        margin-top: 10px;
+        min-height: 100px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: white;
+    }
+    
+    .image-preview img {
+        max-width: 100%;
+        max-height: 200px;
+        object-fit: contain;
+    }
+    
+    .image-preview p {
+        color: #888;
+        margin: 0;
+        font-style: italic;
+    }
+    
+    .form-actions {
+        text-align: right;
+    }
+    
+    .add-review__submit {
+        padding: 12px 30px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .add-review__submit:hover {
+        background: #45a049;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    /* Сообщение об отсутствии отзывов */
+    .no-reviews {
+        text-align: center;
+        padding: 40px;
+        color: #888;
+        font-style: italic;
+        background: white;
+        border-radius: 8px;
+        border: 2px dashed #ddd;
+    }
+    
+    /* Адаптивность */
+    @media (max-width: 768px) {
+        .product__main {
+            flex-direction: column;
+        }
+        
+        .product__image {
+            flex: none;
+            width: 100%;
+        }
+        
+        .product__actions {
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+        
+        .cart-btn, .favorite-btn {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .review__header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .product__meta {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .cart-btn, .favorite-btn {
+            width: 100%;
+            min-width: auto;
+        }
+    }
+</style>
+
+<script>
+// Предпросмотр изображения для отзыва
+document.getElementById('review-image').addEventListener('change', function(e) {
+    const preview = document.getElementById('imagePreview');
+    const file = e.target.files[0];
+    
+    if (file) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            preview.innerHTML = `<img src="${e.target.result}" alt="Предпросмотр">`;
+        }
+        
+        reader.readAsDataURL(file);
+    } else {
+        preview.innerHTML = '<p>Фото не выбрано</p>';
+    }
+});
+
+// Анимация добавления в корзину
+document.querySelectorAll('.cart-btn').forEach(button => {
+    button.addEventListener('click', function(e) {
+        if (!this.classList.contains('added')) {
+            e.preventDefault();
+            
+            const originalText = this.innerHTML;
+            this.innerHTML = '✅ Добавлено!';
+            this.classList.add('added');
+            this.style.background = 'linear-gradient(45deg, #2e7d32, #1b5e20)';
+            
+            // Через 2 секунды возвращаем обратно
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.classList.remove('added');
+                this.style.background = 'linear-gradient(45deg, #4CAF50, #45a049)';
+                
+                // Отправляем форму
+                this.closest('form').submit();
+            }, 1000);
+        }
+    });
+});
+</script>
 {% endblock %}

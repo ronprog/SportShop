@@ -1,0 +1,437 @@
+<!-- templates/checkout.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="checkout-page">
+    <div class="checkout-header">
+        <h1 class="checkout-title">✅ Оформление заказа</h1>
+        <div class="checkout-steps">
+            <span class="step active">1. Корзина</span>
+            <span class="step active">2. Оформление</span>
+            <span class="step">3. Подтверждение</span>
+        </div>
+    </div>
+    
+    <div class="checkout-content">
+        <!-- Левая часть: форма -->
+        <div class="checkout-form-section">
+            <h2 class="section-title">Данные для доставки</h2>
+            
+            <form method="POST" action="{% url 'checkout' %}" class="checkout-form">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="shipping_address">Адрес доставки *</label>
+                    <textarea id="shipping_address" name="shipping_address" 
+                              class="form-control" rows="3" required
+                              placeholder="Укажите полный адрес доставки..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contact_phone">Контактный телефон *</label>
+                    <input type="tel" id="contact_phone" name="contact_phone" 
+                           class="form-control" required
+                           placeholder="+7 (999) 123-45-67">
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Примечания к заказу (необязательно)</label>
+                    <textarea id="notes" name="notes" class="form-control" rows="2"
+                              placeholder="Комментарии, пожелания по доставке..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox">
+                        <label>
+                            <input type="checkbox" required checked>
+                            Я согласен с <a href="#">правилами обработки заказов</a>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <a href="{% url 'cart_detail' %}" class="btn-back">← Вернуться в корзину</a>
+                    <button type="submit" class="btn-confirm">Подтвердить заказ</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Правая часть: сводка заказа -->
+        <div class="checkout-summary">
+            <h2 class="section-title">Ваш заказ</h2>
+            
+            <div class="order-items">
+                {% for item in cart_items %}
+                <div class="order-item">
+                    <div class="item-image">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.title }}">
+                        {% else %}
+                            <img src="{% static 'CodeMap/img/default_product_small.png' %}" alt="{{ item.product.title }}">
+                        {% endif %}
+                    </div>
+                    <div class="item-info">
+                        <h4>{{ item.product.title }}</h4>
+                        <div class="item-details">
+                            <span>{{ item.quantity }} × {{ item.product.price }} ₽</span>
+                            <strong>{{ item.total_price }} ₽</strong>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="order-summary">
+                <div class="summary-row">
+                    <span>Товары ({{ total_items }})</span>
+                    <span>{{ total_price }} ₽</span>
+                </div>
+                <div class="summary-row">
+                    <span>Доставка</span>
+                    <span>Бесплатно</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Итого к оплате</span>
+                    <strong class="total-price">{{ total_price }} ₽</strong>
+                </div>
+            </div>
+            
+            <div class="order-info">
+                <h4>Информация о заказе</h4>
+                <ul>
+                    <li>📦 Доставка: 2-5 рабочих дней</li>
+                    <li>💳 Оплата: при получении</li>
+                    <li>📞 Поддержка: 8-800-123-45-67</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.checkout-page {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+}
+
+.checkout-header {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #4CAF50;
+}
+
+.checkout-title {
+    margin: 0 0 15px 0;
+    color: #333;
+    font-size: 28px;
+}
+
+.checkout-steps {
+    display: flex;
+    gap: 20px;
+    font-size: 14px;
+}
+
+.step {
+    color: #999;
+    padding: 5px 0;
+    position: relative;
+}
+
+.step.active {
+    color: #4CAF50;
+    font-weight: 600;
+}
+
+.step.active::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #4CAF50;
+    border-radius: 3px;
+}
+
+.checkout-content {
+    display: flex;
+    gap: 30px;
+}
+
+.checkout-form-section {
+    flex: 1;
+}
+
+.section-title {
+    margin: 0 0 20px 0;
+    color: #333;
+    font-size: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.checkout-form {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #555;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.form-control:focus {
+    border-color: #4CAF50;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+}
+
+.checkbox label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: normal;
+    cursor: pointer;
+    margin: 0;
+}
+
+.checkbox input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.checkbox a {
+    color: #4CAF50;
+    text-decoration: none;
+}
+
+.checkbox a:hover {
+    text-decoration: underline;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #dee2e6;
+}
+
+.btn-back {
+    padding: 12px 25px;
+    background: #f8f9fa;
+    color: #666;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-back:hover {
+    background: #e9ecef;
+}
+
+.btn-confirm {
+    padding: 14px 30px;
+    background: linear-gradient(45deg, #4CAF50, #45a049);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-confirm:hover {
+    background: linear-gradient(45deg, #45a049, #3d8b40);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
+}
+
+/* Правая часть - сводка заказа */
+.checkout-summary {
+    flex: 0 0 350px;
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid #e9ecef;
+}
+
+.order-items {
+    margin-bottom: 25px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.order-item {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.item-image {
+    flex: 0 0 60px;
+}
+
+.item-image img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #eee;
+}
+
+.item-info {
+    flex: 1;
+}
+
+.item-info h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.item-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #666;
+    font-size: 13px;
+}
+
+.item-details strong {
+    color: #e53935;
+    font-size: 15px;
+}
+
+.order-summary {
+    margin-bottom: 25px;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed #dee2e6;
+}
+
+.summary-row.total {
+    border-bottom: none;
+    border-top: 2px solid #4CAF50;
+    margin-top: 10px;
+    padding-top: 15px;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.total-price {
+    color: #e53935;
+    font-size: 22px;
+}
+
+.order-info {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.order-info h4 {
+    margin: 0 0 15px 0;
+    color: #333;
+    font-size: 16px;
+}
+
+.order-info ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.order-info li {
+    padding: 8px 0;
+    color: #666;
+    font-size: 14px;
+    border-bottom: 1px dashed #eee;
+}
+
+.order-info li:last-child {
+    border-bottom: none;
+}
+
+/* Адаптивность */
+@media (max-width: 992px) {
+    .checkout-content {
+        flex-direction: column;
+    }
+    
+    .checkout-summary {
+        flex: none;
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .checkout-steps {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+    }
+    
+    .btn-back, .btn-confirm {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}

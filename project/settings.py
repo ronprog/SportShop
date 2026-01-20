@@ -23,12 +23,25 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-f+m5)-jk%te2=3q0#7%&f_pmlj6hs52!5@=*%y@@dr@*r5uh$m'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+import os
 
-ALLOWED_HOSTS = ["127.0.0.1"]
+# Основные настройки
+DEBUG = True  # или True для разработки
 
+# Настройки для статических файлов
+STATIC_URL = '/static/'
+
+# Папка где collectstatic соберет все статические файлы
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+# Дополнительные папки со статикой
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
 
 # Application definition
+
+ALLOWED_HOSTS = ['yourdomain.com', 'localhost', '127.0.0.1']
 
 INSTALLED_APPS = [
     "CodeMap",
@@ -44,7 +57,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
+   'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -115,15 +128,12 @@ import os
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = '/static/'
-STATIC_ROOT = "./staticfiles"
 
-if DEBUG:
-    STATICFILES_DIRS = [
-        BASE_DIR / "CodeMap" / "static",  
-    ]
-else:
-    STATIC_ROOT = BASE_DIR / "staticfiles"  
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = "./mediafiles"
+
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 

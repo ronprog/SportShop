@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="orders-page">
+    <div class="orders-header">
+        <h1 class="orders-title">📋 Мои заказы</h1>
+        <a href="{% url 'index' %}" class="back-to-shop">← Вернуться к покупкам</a>
+    </div>
+    
+    {% if orders %}
+    <div class="orders-list">
+        {% for order_data in orders %}
+        <div class="order-card">
+            <div class="order-header">
+                <div class="order-info">
+                    <h3 class="order-number">Заказ #{{ order_data.order.id }}</h3>
+                    <span class="order-date">{{ order_data.order.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+                <div class="order-status">
+                    <span class="status-badge status-{{ order_data.order.status }}">
+                        {{ order_data.order.get_status_display }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="order-items-preview">
+                {% if order_data.first_item %}
+                <div class="preview-item">
+                    {% if order_data.first_item.product_image %}
+                    <img src="{{ order_data.first_item.product_image }}" alt="{{ order_data.first_item.product_title }}">
+                    {% else %}
+                    <img src="{% static 'CodeMap/img/default_product_small.png' %}" alt="{{ order_data.first_item.product_title }}">
+                    {% endif %}
+                    <span>{{ order_data.first_item.product_title }}</span>
+                    {% if order_data.items_count > 1 %}
+                    <span class="more-items">+ ещё {{ order_data.items_count|add:"-1" }}</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="order-footer">
+                <div class="order-summary">
+                    <span class="total-label">Итого:</span>
+                    <span class="total-price">{{ order_data.order.total_amount }} ₽</span>
+                </div>
+                <a href="{% url 'order_detail' order_data.order.id %}" class="view-order-btn">
+                    Подробнее
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Центрированный блок для пустых заказов -->
+    <div class="empty-orders-center">
+        <div class="empty-orders">
+            <div class="empty-icon">📋</div>
+            <h2>У вас пока нет заказов</h2>
+            <p>Начните покупки и ваши заказы появятся здесь</p>
+            <a href="{% url 'index' %}" class="btn-primary">Перейти к товарам</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+/* ПЕРЕОПРЕДЕЛЕНИЕ СТИЛЕЙ ДЛЯ ЦЕНТРИРОВАНИЯ */
+
+/* Переопределяем .main для центрирования */
+.main {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    min-height: calc(100vh - 200px) !important;
+    width: 100% !important;
+}
+
+/* Основной контейнер */
+.orders-page {
+    width: 100% !important;
+    max-width: 1200px !important;
+    background: white !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.1) !important;
+    overflow: hidden !important;
+}
+
+/* Контейнер для центрирования пустых заказов */
+.empty-orders-center {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    min-height: 500px !important;
+    width: 100% !important;
+    padding: 40px !important;
+}
+
+/* Оригинальные стили с !important чтобы перебить глобальные */
+
+.orders-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-bottom: 30px !important;
+    padding-bottom: 20px !important;
+    border-bottom: 2px solid #4CAF50 !important;
+}
+
+.orders-title {
+    margin: 0 !important;
+    color: #333 !important;
+    font-size: 28px !important;
+}
+
+.back-to-shop {
+    color: #666 !important;
+    text-decoration: none !important;
+    padding: 8px 16px !important;
+    border: 1px solid #dee2e6 !important;
+    border-radius: 6px !important;
+    transition: all 0.2s !important;
+}
+
+.back-to-shop:hover {
+    background: #f8f9fa !important;
+    color: #4CAF50 !important;
+}
+
+.orders-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+}
+
+.order-card {
+    border: 1px solid #e9ecef !important;
+    border-radius: 10px !important;
+    padding: 20px !important;
+    background: #fdfdfd !important;
+    transition: all 0.3s !important;
+}
+
+.order-card:hover {
+    border-color: #4CAF50 !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important;
+}
+
+.order-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-bottom: 15px !important;
+    padding-bottom: 15px !important;
+    border-bottom: 1px dashed #dee2e6 !important;
+}
+
+.order-info {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+}
+
+.order-number {
+    margin: 0 !important;
+    font-size: 18px !important;
+    color: #333 !important;
+}
+
+.order-date {
+    color: #666 !important;
+    font-size: 14px !important;
+}
+
+.order-status .status-badge {
+    display: inline-block !important;
+    padding: 6px 12px !important;
+    border-radius: 20px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+}
+
+.status-pending {
+    background: #fff3cd !important;
+    color: #856404 !important;
+}
+
+.status-confirmed {
+    background: #d1ecf1 !important;
+    color: #0c5460 !important;
+}
+
+.status-shipped {
+    background: #d4edda !important;
+    color: #155724 !important;
+}
+
+.status-delivered {
+    background: #c3e6cb !important;
+    color: #155724 !important;
+}
+
+.order-items-preview {
+    margin-bottom: 15px !important;
+}
+
+.preview-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+.preview-item img {
+    width: 40px !important;
+    height: 40px !important;
+    object-fit: cover !important;
+    border-radius: 6px !important;
+    border: 1px solid #eee !important;
+}
+
+.preview-item span {
+    color: #333 !important;
+    font-size: 14px !important;
+}
+
+.more-items {
+    color: #666 !important;
+    font-size: 13px !important;
+    margin-left: auto !important;
+}
+
+.order-footer {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding-top: 15px !important;
+    border-top: 1px dashed #dee2e6 !important;
+}
+
+.order-summary {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+.total-label {
+    color: #666 !important;
+}
+
+.total-price {
+    color: #e53935 !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+}
+
+.view-order-btn {
+    padding: 8px 20px !important;
+    background: #4CAF50 !important;
+    color: white !important;
+    border-radius: 6px !important;
+    text-decoration: none !important;
+    font-weight: 500 !important;
+    transition: all 0.2s !important;
+}
+
+.view-order-btn:hover {
+    background: #45a049 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3) !important;
+}
+
+.empty-orders {
+    text-align: center !important;
+    padding: 60px 40px !important;
+    max-width: 500px !important;
+    margin: 0 auto !important;
+}
+
+.empty-icon {
+    font-size: 80px !important;
+    margin-bottom: 20px !important;
+    opacity: 0.3 !important;
+}
+
+.empty-orders h2 {
+    color: #666 !important;
+    margin: 0 0 10px 0 !important;
+    font-size: 24px !important;
+}
+
+.empty-orders p {
+    color: #999 !important;
+    margin: 0 0 30px 0 !important;
+    font-size: 16px !important;
+}
+
+.btn-primary {
+    display: inline-block !important;
+    background: #4CAF50 !important;
+    color: white !important;
+    padding: 12px 30px !important;
+    border-radius: 6px !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    border: none !important;
+    cursor: pointer !important;
+    transition: all 0.3s !important;
+}
+
+.btn-primary:hover {
+    background: #45a049 !important;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .orders-header {
+        flex-direction: column !important;
+        gap: 15px !important;
+        align-items: flex-start !important;
+    }
+    
+    .back-to-shop {
+        align-self: flex-start !important;
+    }
+    
+    .empty-orders {
+        padding: 40px 20px !important;
+    }
+    
+    .empty-orders h2 {
+        font-size: 20px !important;
+    }
+}
+</style>
+{% endblock %}

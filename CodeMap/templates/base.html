@@ -1,44 +1,585 @@
-
 <!DOCTYPE html>
 {% load static %}
+{% with default_avatar='CodeMap/img/profile.png' %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CodeMap - карта ваших ответов</title>
-<link rel="stylesheet" href="{% static 'CodeMap/css/style.css' %}">
-</head>
-<body class = "root">
-    <header class="header">
-        <div class = "header__wrapper">
-            <div class = "header__logo" ><a  href="{% url 'index'%}">CodeMap</a></div>
+    <title>VICTORY - магазин для победителей</title>
+    <link rel="stylesheet" href="{% static 'CodeMap/css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Основные стили шапки */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 12px 0;
+        }
         
-        <div class = "header__search">
-            <input type="text" class="header__search" placeholder="Search..">
-          <button class = "header__ask">ASK!</button>
-      
-        </div>
-        <div class="header__profile">
-
-            <img src="{% static 'CodeMap/img/profile.png' %}" alt="pic" class = "header__profile__image">
-            <div class = "header__profile__user">
-                     <span class = "header__profile__username">Dr. Pepper</span>
-                     <div class = "header__profile_actions">
-                        <a href="{%  url 'settings' %}">settings</a>
-                        <a href="#">logout</a>
-                     </div>
+        .header__wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        /* Логотип */
+        .header__logo a {
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+        }
+        
+        .header__logo a::before {
+            content: "🏆";
+            font-size: 24px;
+            background: none;
+            -webkit-text-fill-color: initial;
+        }
+        
+        /* Поисковая форма - ИСПРАВЛЕНА */
+        .header__search {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 40px;
+            position: relative;
+        }
+        
+        .search-form {
+            width: 100%;
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 14px 120px 14px 20px; /* Увеличил правый отступ для кнопки */
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-sizing: border-box; /* Важно для правильного расчета размеров */
+        }
+        
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+        }
+        
+        /* Кнопка поиска - ИСПРАВЛЕНА */
+        .search-button {
+            position: absolute;
+            right: 6px; /* Отступ от края */
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 10px 24px;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            height: 40px; /* Фиксированная высота */
+            z-index: 2; /* Чтобы была поверх других элементов */
+        }
+        
+        .search-button:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        .search-button::before {
+            content: "🔍";
+            font-size: 14px;
+        }
+        
+        /* Профиль и корзина */
+        .header__profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        /* Корзина */
+        .cart-icon-wrapper {
+            position: relative;
+        }
+        
+        .cart-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .cart-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            min-width: 22px;
+            height: 22px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+            border: 2px solid #16213e;
+            box-shadow: 0 3px 8px rgba(238, 90, 82, 0.4);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .cart-link.empty .cart-badge {
+            display: none;
+        }
+        
+        /* Аватар */
+        .header__avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid rgba(76, 201, 240, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .header__avatar:hover {
+            border-color: #4cc9f0;
+            transform: scale(1.05);
+        }
+        
+        .header__avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* Информация пользователя */
+        .header__profile__user {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .header__profile__username {
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .header__profile_actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .header__profile_actions a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            padding: 4px 0;
+            position: relative;
+        }
+        
+        .header__profile_actions a:hover {
+            color: #4cc9f0;
+        }
+        
+        .header__profile_actions a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #4cc9f0;
+            transition: width 0.3s ease;
+        }
+        
+        .header__profile_actions a:hover::after {
+            width: 100%;
+        }
+        
+        /* Альтернативный вариант кнопки поиска (более компактный) */
+        .search-button.compact {
+            padding: 10px 15px;
+            font-size: 0; /* Скрываем текст */
+            width: 40px;
+            justify-content: center;
+        }
+        
+        .search-button.compact::before {
+            content: "🔍";
+            font-size: 16px;
+            margin: 0;
+        }
+        
+        .search-button.compact:hover::after {
+            content: "Найти";
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 10;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 1024px) {
+            .header__wrapper {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            
+            .header__search {
+                order: 3;
+                flex: 100%;
+                max-width: 100%;
+                margin: 10px 0 0 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header__wrapper {
+                padding: 0 15px;
+            }
+            
+            .header__logo a {
+                font-size: 24px;
+            }
+            
+            .header__profile {
+                gap: 15px;
+            }
+            
+            .cart-link,
+            .header__avatar {
+                width: 44px;
+                height: 44px;
+            }
+            
+            .search-input {
+                padding: 12px 110px 12px 15px;
+                font-size: 14px;
+            }
+            
+            .search-button {
+                padding: 8px 18px;
+                font-size: 13px;
+                height: 36px;
+            }
+            
+            /* На мобильных используем компактную кнопку */
+            .search-button:not(.compact) {
+                font-size: 0;
+                padding: 8px;
+                width: 36px;
+                justify-content: center;
+            }
+            
+            .search-button:not(.compact)::before {
+                font-size: 14px;
+                margin: 0;
+            }
+            
+            .header__profile_actions {
+                gap: 12px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .search-input {
+                padding-right: 50px; /* Меньше отступ для компактной кнопки */
+            }
+            
+            .search-button {
+                right: 4px;
+                width: 32px;
+                height: 32px;
+                padding: 0;
+                justify-content: center;
+            }
+            
+            .search-button::before {
+                font-size: 12px;
+            }
+            
+            .header__profile_actions {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .header__profile__username {
+                font-size: 14px;
+            }
+            
+            .header__logo a {
+                font-size: 22px;
+            }
+            
+            .header__logo a::before {
+                font-size: 20px;
+            }
+        }
+        
+        /* Для очень маленьких экранов */
+        @media (max-width: 360px) {
+            .header__profile {
+                gap: 10px;
+            }
+            
+            .header__profile__user {
+                display: none; /* Скрываем текстовую информацию */
+            }
+            
+            .header__profile_actions {
+                position: absolute;
+                top: 100%;
+                right: 20px;
+                background: #16213e;
+                padding: 10px;
+                border-radius: 8px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                display: none;
+                flex-direction: column;
+            }
+            
+            .header__profile:hover .header__profile_actions {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body class="root">
+    <header class="header">
+        <div class="header__wrapper">
+            <!-- Логотип -->
+            <div class="header__logo">
+                <a href="{% url 'index' %}">VICTORY</a>
             </div>
-       
-        </div>
+            
+            <!-- Поиск -->
+            <div class="header__search">
+                <form method="GET" action="{% url 'search' %}" class="search-form">
+                    <input type="text" 
+                           name="q" 
+                           class="search-input" 
+                           placeholder="Поиск товаров..."
+                           value="{{ request.GET.q|default:'' }}">
+                    <button type="submit" class="search-button">НАЙТИ</button>
+                </form>
+            </div>
+            
+            <!-- Профиль и корзина -->
+            <div class="header__profile">
+                <!-- Корзина -->
+                <div class="cart-icon-wrapper">
+                    <a href="{% url 'cart_detail' %}" 
+                       class="cart-link {% if not cart_total_items or cart_total_items == 0 %}empty{% endif %}">
+                        <i class="fas fa-shopping-cart"></i>
+                        {% if user.is_authenticated and cart_total_items and cart_total_items > 0 %}
+                        <span class="cart-badge" id="cartBadge">
+                            {{ cart_total_items }}
+                        </span>
+                        {% endif %}
+                    </a>
+                </div>
+                
+                <!-- Аватар -->
+                <div class="header__avatar">
+                    {% if user.is_authenticated and user.profile.avatar %}
+                        <img src="{{ user.profile.avatar.url }}" 
+                             alt="{{ user.username }}">
+                    {% else %}
+                        <img src="{% static default_avatar %}" 
+                             alt="Default Avatar">
+                    {% endif %}
+                </div>
+                
+                <!-- Информация пользователя -->
+                <div class="header__profile__user">
+                    {% if user.is_authenticated %}
+                        <span class="header__profile__username">{{ user.username }}</span>
+                        <div class="header__profile_actions">
+                            <a href="{% url 'settings' %}">
+                                <i class="fas fa-cog"></i> Настройки
+                            </a>
+                            <a href="{% url 'log_out' %}">
+                                <i class="fas fa-sign-out-alt"></i> Выход
+                            </a>
+                        </div>
+                    {% else %}
+                        <span class="header__profile__username">Гость</span>
+                        <div class="header__profile_actions">
+                            <a href="{% url 'signup' %}">
+                                <i class="fas fa-user-plus"></i> Регистрация
+                            </a>
+                            <a href="{% url 'log_in' %}">
+                                <i class="fas fa-sign-in-alt"></i> Войти
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
         </div>
     </header>
     
-           
-      
     <main class="main">
-        {%block content%}
-        
-        {%endblock content%}
+        {% block content %}
+        {% endblock content %}
     </main>
+    
+    <script>
+        function updateCartBadge(count) {
+            const cartBadge = document.getElementById('cartBadge');
+            const cartLink = document.querySelector('.cart-link');
+            
+            if (cartBadge) {
+                cartBadge.textContent = count;
+                
+                if (count > 0) {
+                    cartLink.classList.remove('empty');
+                    cartBadge.style.display = 'flex';
+                    
+                    // Анимация при обновлении
+                    cartBadge.style.animation = 'none';
+                    setTimeout(() => {
+                        cartBadge.style.animation = 'pulse 0.5s ease 3';
+                    }, 10);
+                    
+                    // Микровзаимодействие
+                    cartLink.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        cartLink.style.transform = '';
+                    }, 300);
+                } else {
+                    cartLink.classList.add('empty');
+                }
+            }
+        }
+        
+        // Автоматически переключаем на компактную кнопку на мобильных
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchButton = document.querySelector('.search-button');
+            
+            function checkScreenSize() {
+                if (window.innerWidth <= 768) {
+                    searchButton.classList.add('compact');
+                } else {
+                    searchButton.classList.remove('compact');
+                }
+            }
+            
+            // Проверяем при загрузке
+            checkScreenSize();
+            
+            // И при изменении размера окна
+            window.addEventListener('resize', checkScreenSize);
+            
+            // Эффект при наведении на элементы
+            const headerLinks = document.querySelectorAll('.header__profile_actions a');
+            
+            headerLinks.forEach(link => {
+                link.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                link.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Анимация появления шапки
+            const header = document.querySelector('.header');
+            if (header) {
+                header.style.opacity = '0';
+                header.style.transform = 'translateY(-20px)';
+                
+                setTimeout(() => {
+                    header.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    header.style.opacity = '1';
+                    header.style.transform = 'translateY(0)';
+                }, 100);
+            }
+            
+            // Валидация формы поиска
+            const searchForm = document.querySelector('.search-form');
+            if (searchForm) {
+                searchForm.addEventListener('submit', function(e) {
+                    const searchInput = this.querySelector('.search-input');
+                    if (searchInput.value.trim() === '') {
+                        e.preventDefault();
+                        searchInput.style.borderColor = '#ff6b6b';
+                        searchInput.style.boxShadow = '0 0 0 3px rgba(255, 107, 107, 0.2)';
+                        
+                        setTimeout(() => {
+                            searchInput.style.borderColor = '';
+                            searchInput.style.boxShadow = '';
+                        }, 1000);
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>
+{% endwith %}

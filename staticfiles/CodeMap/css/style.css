@@ -35,19 +35,18 @@ body {
 }
 
 .header__logo a {
-    color: inherit; /* Наследует цвет от родителя */
-    text-decoration: none; /* Убирает подчеркивание */
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block; 
 }
 
 .header__logo a:hover,
 .header__logo a:focus,
-.header__logo a:active,
 .header__logo a:visited {
-    color: inherit; /* Наследует цвет во всех состояниях */
-    text-decoration: none; /* Убирает подчеркивание во всех состояниях */
-    cursor: pointer; /* Показывает курсор-указатель */
+    color: inherit;
+    text-decoration: none;
 }
-
 .header__search {
     display: flex;
     gap: 10px;
@@ -83,12 +82,12 @@ body {
     color: white;
 }
 
-.header__profile__image {
-    width: 35px;
-    height: 35px;
+.header__profile img {
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid #3498db;
+    border: 1px solid #3498db;
 }
 
 .header__profile__user {
@@ -222,8 +221,20 @@ body {
     background: white;
     border: 1px solid #e9ecef;
     border-radius: 4px;
-}
 
+}
+.question__root:hover {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    margin-bottom: 12px;
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 4px;
+    background-color: #f0f0f0;
+    border-color: #7e9ec0;
+    color: #a7a2a2;
+}
 .question__aside {
     display: flex;
     flex-direction: column;
@@ -655,7 +666,9 @@ body {
     padding-top: 8px;
 }
 
-.new_question__title input, .new_question__tags input {
+.new_question__title input, 
+.new_question__tags input,
+.new_question__text textarea {
     width: 100%;
     padding: 8px 12px;
     border: 1px solid #ddd;
@@ -663,7 +676,7 @@ body {
     font-size: 14px;
 }
 
-.new_question__text input {
+.new_question__text textarea {
     width: 100%;
     padding: 8px 12px;
     border: 1px solid #ddd;
@@ -671,6 +684,7 @@ body {
     font-size: 14px;
     height: 120px;
     resize: vertical;
+    font-family: inherit;
 }
 
 .new_question__submit button {
@@ -686,4 +700,107 @@ body {
 
 .new_question__submit button:hover {
     background: #219653;
+}
+
+.rating-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.like-btn {
+    border: 1px solid #ddd;
+    background: white;
+    cursor: pointer;
+    font-size: 14px;
+    width: 30px;
+    height: 22px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.like-up {
+    color: #27ae60;
+}
+
+.like-down {
+    color: #e74c3c;
+}
+
+.like-btn:hover {
+    background: #f8f9fa;
+}
+
+.rating-display {
+    font-weight: bold;
+    font-size: 14px;
+    color: #2c3e50;
+    padding: 2px 0;
+}
+
+/* Стили для системы лайков */
+.question__likes,
+.answer__likes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.like-form {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+}
+
+.like-btn {
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    padding: 0;
+}
+
+
+.like-btn:not(.active) {
+    background: #f0f0f0;
+    color: #999;
+    border: 2px solid #ddd;
+}
+
+
+.like-btn.active {
+    background: #ff4757;
+    color: white;
+    border: 2px solid #ff4757;
+    transform: scale(1.1);
+}
+
+.like-btn:hover {
+    transform: scale(1.15);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.like-btn.active:hover {
+    background: #ff3742;
+    transform: scale(1.05);
+}
+
+.rating-value {
+    font-weight: bold;
+    font-size: 14px;
+    color: #2c3e50;
+    min-width: 30px;
+    text-align: center;
+    padding: 2px 0;
 }
